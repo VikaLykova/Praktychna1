@@ -191,3 +191,4 @@ flowchart LR
 **Сумісність міграцій:** в основній ПР7 вже є бонусна версія `V7__collection_interval.sql`. Тому для локальної чинної `cityair` використовується `db/migrate_kb_pr7_bonus_compatible.sql` з реєстрацією ядра, прикладу і варіанта як V8–V10. Для чистої бази CI відновлює ПР7 V1–V6 і застосовує канонічні V7–V9, не змінюючи старі коміти ПР7.
 
 **Перевірка CI:** workflow `.github/workflows/pr8-kb.yml` створений; посилання на результати виконання після публікації файлів: [GitHub Actions — pr8-kb](https://github.com/VikaLykova/Praktychna1/actions/workflows/pr8-kb.yml).
+**Успішний запуск pr8-kb:** [Переглянути перевірку](https://github.com/VikaLykova/Praktychna1/actions/workflows/pr8-kb.yml)
