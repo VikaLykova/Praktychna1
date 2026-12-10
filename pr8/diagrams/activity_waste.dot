@@ -1,0 +1,31 @@
+digraph flow {
+ graph [rankdir=TB,fontname="Times New Roman", bgcolor="white",pad="0.3", nodesep="0.35", ranksep="0.45",splines=ortho];
+ node [fontname="Times New Roman",fontsize=13,style="rounded,filled",shape=box,fillcolor="#f0f4fb",color="#28527d",margin="0.14,0.09"];
+ edge [fontname="Times New Roman",fontsize=11,color="#28527d",arrowsize=.7];
+ start [label="Початок",shape=ellipse,fillcolor="#e5f1e8"];
+ read [label="Отримати погодинні вимірювання"];
+ facts [label="Побудувати kb.v_facts_waste"];
+ infer [label="Виконати kb.infer('waste')"];
+ q1 [label="Пропуск даних або\nаномалія датчика?",shape=diamond,fillcolor="#fff5dd"];
+ tech [label="Перевірити датчик і зв’язок"];
+ q2 [label="Є рекомендація\nна маршрут?",shape=diamond,fillcolor="#fff5dd"];
+ explain [label="Прочитати пояснення kb.explain"];
+ q3 [label="Висновок\nпідтверджено?",shape=diamond,fillcolor="#fff5dd"];
+ route [label="Додати до маршруту /\nзмінити графік"];
+ pickup [label="Вивезти відходи"];
+ doubt [label="Зафіксувати хибне спрацювання"];
+ expert [label="Уточнити правила,\nзапустити тести"];
+ monitor [label="Продовжити моніторинг"];
+ end [label="Кінець",shape=ellipse,fillcolor="#e5f1e8"];
+ subgraph cluster1 {label="Система моніторингу";color="#b5c4d7";start;read;facts;infer;q1;q2;monitor;end;}
+ subgraph cluster2 {label="Сервісна служба";color="#b5c4d7";tech;}
+ subgraph cluster3 {label="Диспетчер";color="#b5c4d7";explain;q3;route;doubt;}
+ subgraph cluster4 {label="Бригада та інженер знань";color="#b5c4d7";pickup;expert;}
+ start->read->facts->infer->q1;
+ q1->tech [label="так"];tech->q2;
+ q1->q2 [label="ні"];
+ q2->explain [label="так"];explain->q3;
+ q3->route [label="так"];route->pickup;pickup->end;
+ q3->doubt [label="ні"];doubt->expert;expert->end;
+ q2->monitor [label="ні"];monitor->end;
+}

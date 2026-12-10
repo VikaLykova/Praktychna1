@@ -1,0 +1,45 @@
+@startuml
+!pragma useVerticalIf on
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam activityBackgroundColor #F2F5FA
+skinparam activityBorderColor #234B78
+skinparam arrowColor #234B78
+skinparam activityDiamondBackgroundColor #FFF5DE
+|Моніторинг|
+start
+:Отримати погодинні показання
+контейнерів;
+:Обчислити добові факти
+kb.v_facts_waste;
+:Запустити kb.infer('waste', ...);
+if (Недостатньо даних або
+аномальний стрибок?) then (так)
+  |Сервісна служба|
+  :Перевірити датчик,
+зв'язок і живлення;
+  |Моніторинг|
+else (ні)
+endif
+if (Отримано add_to_route,
+urgent_pickup або change_schedule?) then (так)
+  |Диспетчер|
+  :Перевірити kb.explain
+і дані контейнера;
+  if (Висновок підтверджено?) then (так)
+     :Додати контейнер до маршруту
+або змінити графік;
+     |Бригада вивезення|
+     :Вивезти відходи;
+  else (ні)
+     :Зареєструвати сумнівний висновок;
+     |Інженер знань|
+     :Уточнити умови правил
+і повторити еталонні тести;
+  endif
+  |Моніторинг|
+else (ні)
+  :Продовжити планове спостереження;
+endif
+stop
+@enduml
