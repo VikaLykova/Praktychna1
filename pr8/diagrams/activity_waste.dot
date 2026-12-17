@@ -4,14 +4,14 @@ digraph flow {
  edge [fontname="Times New Roman",fontsize=11,color="#28527d",arrowsize=.7];
  start [label="Початок",shape=ellipse,fillcolor="#e5f1e8"];
  read [label="Отримати погодинні вимірювання"];
- facts [label="Побудувати kb.v_facts_waste"];
+ facts [label="Обчислити % з відстані та висоти\n+ sensor_ok і exceed_days_7"];
  infer [label="Виконати kb.infer('waste')"];
- q1 [label="Пропуск даних або\nаномалія датчика?",shape=diamond,fillcolor="#fff5dd"];
+ q1 [label="Пропуски, стрибок\nчи зависання на 99 %?",shape=diamond,fillcolor="#fff5dd"];
  tech [label="Перевірити датчик і зв’язок"];
- q2 [label="Є рекомендація\nна маршрут?",shape=diamond,fillcolor="#fff5dd"];
+ q2 [label="sensor_ok + data_ok?\nЄ обґрунтована дія?",shape=diamond,fillcolor="#fff5dd"];
  explain [label="Прочитати пояснення kb.explain"];
  q3 [label="Висновок\nпідтверджено?",shape=diamond,fillcolor="#fff5dd"];
- route [label="Додати до маршруту /\nзмінити графік"];
+ route [label="Додати до маршруту /\nзмінити графік (повтор ≥2 діб)"];
  pickup [label="Вивезти відходи"];
  doubt [label="Зафіксувати хибне спрацювання"];
  expert [label="Уточнити правила,\nзапустити тести"];

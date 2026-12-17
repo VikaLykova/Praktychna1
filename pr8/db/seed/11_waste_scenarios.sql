@@ -26,9 +26,11 @@ scenario AS (
           WHEN bin_code = 'BIN-02' AND day IN (date '2025-12-02',date '2025-12-04') AND hr >= 11 THEN 86.0
           -- Контейнер залишився майже повним: ознак спорожнення немає.
           WHEN bin_code = 'BIN-05' AND day IN (date '2025-12-03',date '2025-12-04') THEN 94.0
-          -- Фізично підозрілий стрибок показу (в межах CHECK 0..100).
+          -- Фізично підозрілий стрибок із наступним зависанням на 99 % (6 год).
           WHEN bin_code = 'BIN-04' AND day = date '2025-12-04' AND hr = 9 THEN 12.0
-          WHEN bin_code = 'BIN-04' AND day = date '2025-12-04' AND hr = 10 THEN 99.0
+          WHEN bin_code = 'BIN-04' AND day = date '2025-12-04' AND hr BETWEEN 10 AND 15 THEN 99.0
+          -- Окремий тест зависання без стрибка: 99 % усі 24 години.
+          WHEN bin_code = 'BIN-07' AND day = date '2025-12-04' THEN 99.0
           -- Базовий добовий цикл: нічне спорожнення, потім накопичення.
           ELSE 16.0 + hr * 2.9 + (bin_id % 3) * 0.4
         END::numeric AS pct

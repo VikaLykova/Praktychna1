@@ -28,6 +28,30 @@ BEGIN
   RAISE NOTICE 'Усі перевірки бази знань пройдено';
 END $$;
 
+-- Регресійна перевірка: фіксуємо помилковий кеш fill_pct у всіх вимірах BIN-04.
+-- Якби view читало кеш, f_max впав би до нуля. Дані відкотимо ROLLBACK.
+BEGIN;
+DO $$
+DECLARE f0 numeric; f1 numeric; n_updated integer;
+BEGIN
+ SELECT max(value) INTO f0 FROM kb.v_facts_waste
+ WHERE obj='BIN-04' AND day='2025-12-04' AND attr='f_max';
+ UPDATE airq.fill_reading r SET fill_pct=0
+ FROM airq.bin b
+ WHERE r.bin_id=b.bin_id AND b.bin_code='BIN-04'
+   AND (r.measured_at AT TIME ZONE 'Europe/Kyiv')::date='2025-12-04';
+ GET DIAGNOSTICS n_updated = ROW_COUNT;
+ IF n_updated<20 THEN RAISE EXCEPTION 'Недостатньо сценарних показань BIN-04: %',n_updated; END IF;
+ SELECT max(value) INTO f1 FROM kb.v_facts_waste
+ WHERE obj='BIN-04' AND day='2025-12-04' AND attr='f_max';
+ IF f0 IS NULL OR f0 IS DISTINCT FROM f1 THEN
+  RAISE EXCEPTION 'f_max залежить від кешованого fill_pct: % / %',f0,f1;
+ END IF;
+ RAISE NOTICE 'OK: fill_pct навмисно обнулено у % записах; f_max з distance_cm незмінний (%)',
+               n_updated,f1;
+END $$;
+ROLLBACK;
+
 -- Повна інтеграційна перевірка: виміри -> добові ознаки -> висновки -> маршрут.
 SELECT * FROM kb.infer('waste',date '2025-12-01',date '2025-12-04');
 DO $$
@@ -58,5 +82,34 @@ BEGIN
                  AND obj IN ('BIN-04','BIN-06') AND attr='add_to_route' AND derived) THEN
    RAISE EXCEPTION 'Помилкова рекомендація маршруту за ненадійними даними';
  END IF;
- RAISE NOTICE 'Інтеграційні перевірки сценаріїв пройдено: маршрут 3/12';
+ IF EXISTS (SELECT 1 FROM kb.fact WHERE domain='waste' AND day='2025-12-04'
+            AND obj='BIN-04' AND attr IN ('urgent_pickup','change_schedule') AND derived) THEN
+   RAISE EXCEPTION 'Завислий датчик BIN-04 не повинен створювати логістичні дії';
+ END IF;
+ IF NOT EXISTS (SELECT 1 FROM kb.fact WHERE domain='waste' AND day='2025-12-04'
+            AND obj='BIN-07' AND attr='maintenance_ticket' AND derived) THEN
+   RAISE EXCEPTION 'Зависання 99 %% без стрибка (BIN-07) не створило сервісної заявки';
+ END IF;
+ IF EXISTS (SELECT 1 FROM kb.fact WHERE domain='waste' AND day='2025-12-04'
+            AND obj='BIN-07' AND attr IN ('urgent_pickup','add_to_route','change_schedule') AND derived) THEN
+   RAISE EXCEPTION 'BIN-07: за зависання 99 %% заборонені логістичні дії';
+ END IF;
+ IF NOT EXISTS (SELECT 1 FROM kb.v_facts_waste
+            WHERE day='2025-12-04' AND obj='BIN-07'
+              AND attr='max_jump' AND value<=65) THEN
+   RAISE EXCEPTION 'BIN-07 має перевіряти зависання без значного стрибка';
+ END IF;
+ IF NOT EXISTS (SELECT 1 FROM kb.fact WHERE domain='waste' AND day='2025-12-04'
+            AND obj='BIN-04' AND attr='sensor_ok' AND value=0 AND NOT derived) THEN
+   RAISE EXCEPTION 'Не позначено ненадійний датчик BIN-04';
+ END IF;
+ IF EXISTS (SELECT 1 FROM kb.fact WHERE domain='waste' AND day='2025-12-02'
+            AND obj='BIN-02' AND attr='change_schedule' AND derived) THEN
+   RAISE EXCEPTION 'Один день швидкого заповнення не може змінювати графік BIN-02';
+ END IF;
+ IF NOT EXISTS (SELECT 1 FROM kb.fact WHERE domain='waste' AND day='2025-12-04'
+            AND obj='BIN-02' AND attr='change_schedule' AND derived) THEN
+   RAISE EXCEPTION 'Повторне швидке заповнення не змінило графік BIN-02';
+ END IF;
+ RAISE NOTICE 'Інтеграційні перевірки пройдено: маршрут 3/12, надійність датчика, повторюваність';
 END $$;

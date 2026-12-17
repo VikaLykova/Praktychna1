@@ -9,7 +9,7 @@ docker compose -f $compose exec -T postgres sh -c 'rm -rf /tmp/pr8'
 Check-Exit
 docker compose -f $compose cp .\pr8 postgres:/tmp/pr8
 Check-Exit
-Write-Host '=== 2. Застосовую сумісні міграції V8–V10 ==='
+Write-Host '=== 2. Застосовую міграції ПР8 V8–V11 (включно з виправленнями) ==='
 docker compose -f $compose exec -T postgres psql -v ON_ERROR_STOP=1 -U postgres -d cityair -f /tmp/pr8/db/migrate_kb_pr7_bonus_compatible.sql
 Check-Exit
 Write-Host '=== 3. Сценарні дані (повторний запуск безпечний) ==='

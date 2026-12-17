@@ -28,4 +28,12 @@ SELECT NOT EXISTS (SELECT 1 FROM schema_history WHERE version = 9) AS todo \gset
   INSERT INTO schema_history (version, script) VALUES (9, 'V9__kb_waste.sql');
   COMMIT;
 \endif
+SELECT NOT EXISTS (SELECT 1 FROM schema_history WHERE version = 10) AS todo \gset
+\if :todo
+  \echo 'V10__waste_quality_controls.sql: applying'
+  BEGIN;
+  \ir migration/V10__waste_quality_controls.sql
+  INSERT INTO schema_history (version, script) VALUES (10, 'V10__waste_quality_controls.sql');
+  COMMIT;
+\endif
 SELECT version, script FROM schema_history ORDER BY version;

@@ -31,4 +31,12 @@ SELECT NOT EXISTS (SELECT 1 FROM schema_history WHERE version = 10) AS todo \gse
  INSERT INTO schema_history (version, script) VALUES (10, 'V9__kb_waste.sql (compat)');
  COMMIT;
 \endif
+-- У локальній ПР7 V7 вже зайнята, тому патч ПР8 має версію 11.
+SELECT NOT EXISTS (SELECT 1 FROM schema_history WHERE version = 11) AS todo \gset
+\if :todo
+ BEGIN;
+ \ir migration/V10__waste_quality_controls.sql
+ INSERT INTO schema_history (version, script) VALUES (11, 'V10__waste_quality_controls.sql (compat)');
+ COMMIT;
+\endif
 SELECT version, script FROM schema_history ORDER BY version;

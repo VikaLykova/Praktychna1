@@ -5,10 +5,10 @@ SELECT obj, day,
  max(value) FILTER (WHERE attr='f_max') AS f_max,
  max(value) FILTER (WHERE attr='hours_over_90') AS hours_over_90,
  max(value) FILTER (WHERE attr='fill_rate') AS fill_rate,
- max(value) FILTER (WHERE attr='t100_end') AS t100_end,
  max(value) FILTER (WHERE attr='collected') AS collected,
  max(value) FILTER (WHERE attr='max_jump') AS max_jump,
- max(value) FILTER (WHERE attr='capacity_fill_l') AS capacity_fill_l
+ max(value) FILTER (WHERE attr='sensor_ok') AS sensor_ok,
+ max(value) FILTER (WHERE attr='exceed_days_7') AS exceed_days_7
 FROM kb.v_facts_waste
 WHERE day=date '2025-12-04'
 GROUP BY obj,day ORDER BY obj;

@@ -20,7 +20,7 @@ WITH route AS (
 )
 SELECT count(*) AS total_bins,
        count(*) FILTER (WHERE add_to_route) AS add_tomorrow,
-       count(*) FILTER (WHERE NOT add_to_route) AS exclude_tomorrow
+       count(*) FILTER (WHERE NOT add_to_route) AS no_add_recommendation
 FROM route;
 
 SELECT f.obj, string_agg(f.attr, ', ' ORDER BY f.attr) AS actions,
